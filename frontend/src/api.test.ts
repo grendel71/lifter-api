@@ -145,8 +145,8 @@ describe("fetchTop10Leaderboard", () => {
     const result = await fetchTop10Leaderboard();
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(result).toEqual([
-      { id: "u2", name: "Strong Lifter", squat: 250, bench: 180, deadlift: 300, total: 730 },
-      { id: "u1", name: "Weak Lifter", squat: 100, bench: 80, deadlift: 120, total: 300 },
+      { id: "u2", name: "Strong Lifter", bodyweight: 0, squat: 250, bench: 180, deadlift: 300, total: 730 },
+      { id: "u1", name: "Weak Lifter", bodyweight: 0, squat: 100, bench: 80, deadlift: 120, total: 300 },
     ]);
   });
 });
@@ -314,5 +314,45 @@ describe("registerUser", () => {
     await expect(
       registerUser({ name: "Ann", username: "ann", password: "pw", invite_token: "tok" })
     ).rejects.toThrow("Invite link has expired");
+  });
+});
+
+describe("fetchUsersWithPerformance bodyweight", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("includes bodyweight without adding it to lift totals", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(JSON.stringify([{ id: "u1", name: "Pat" }]), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        lifter_id: "u1", bodyweight: 180, squat: 100, bench: 80, deadlift: 120,
+      }), { status: 200 }));
+
+    expect(await fetchUsersWithPerformance()).toEqual([
+      { id: "u1", name: "Pat", bodyweight: 180, squat: 100, bench: 80, deadlift: 120, total: 300 },
+    ]);
+  });
+
+  it("defaults bodyweight to zero for older responses", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(JSON.stringify([{ id: "u1", name: "Pat" }]), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        lifter_id: "u1", squat: 100, bench: 80, deadlift: 120, total: 300,
+      }), { status: 200 }));
+
+    expect(await fetchUsersWithPerformance()).toEqual([
+      { id: "u1", name: "Pat", bodyweight: 0, squat: 100, bench: 80, deadlift: 120, total: 300 },
+    ]);
+  });
+
+  it("defaults bodyweight to zero when loading performance fails", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(JSON.stringify([{ id: "u1", name: "Pat" }]), { status: 200 }))
+      .mockResolvedValueOnce(new Response("Not found", { status: 404 }));
+
+    expect(await fetchUsersWithPerformance()).toEqual([
+      { id: "u1", name: "Pat", bodyweight: 0, squat: 0, bench: 0, deadlift: 0, total: 0 },
+    ]);
   });
 });

@@ -105,6 +105,7 @@ async def create_user(
                 squat=0,
                 bench=0,
                 deadlift=0,
+                bodyweight=0,
             )
             session.add(lifter)
             await session.commit()
@@ -125,6 +126,7 @@ async def read_performance(user_id: uuid.UUID):
             squat=lifter.squat,
             bench=lifter.bench,
             deadlift=lifter.deadlift,
+            bodyweight=lifter.bodyweight,
         )
         return response
 
@@ -150,7 +152,7 @@ async def update_user(
             raise HTTPException(status_code=404, detail="No fields to update")
         if "name" in changes:
             user.name = changes["name"]
-        for lift in ("squat", "bench", "deadlift"):
+        for lift in ("squat", "bench", "deadlift", "bodyweight"):
             if lift in changes:
                 setattr(lifter, lift, changes[lift])
         await session.commit()

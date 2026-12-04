@@ -5,6 +5,7 @@ export interface UserPublic {
 
 export interface LifterResponse {
   lifter_id: string;
+  bodyweight: number;
   squat: number;
   bench: number;
   deadlift: number;
@@ -14,6 +15,7 @@ export interface LifterResponse {
 export interface LeaderboardEntry {
   id: string;
   name: string;
+  bodyweight?: number;
   squat: number;
   bench: number;
   deadlift: number;
@@ -39,6 +41,7 @@ export interface LoginResponse {
 
 export interface UpdateUserPayload {
   name?: string;
+  bodyweight?: number;
   squat?: number;
   bench?: number;
   deadlift?: number;

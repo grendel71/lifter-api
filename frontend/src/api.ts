@@ -109,6 +109,7 @@ export async function fetchUsersWithPerformance(): Promise<LeaderboardEntry[]> {
         return {
           id: user.id,
           name: user.name,
+          bodyweight: perf.bodyweight ?? 0,
           squat: perf.squat,
           bench: perf.bench,
           deadlift: perf.deadlift,
@@ -118,6 +119,7 @@ export async function fetchUsersWithPerformance(): Promise<LeaderboardEntry[]> {
         return {
           id: user.id,
           name: user.name,
+          bodyweight: 0,
           squat: 0,
           bench: 0,
           deadlift: 0,

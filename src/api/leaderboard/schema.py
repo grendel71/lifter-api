@@ -30,3 +30,5 @@ class Lifter(Base):
     bench: Mapped[int] = mapped_column(nullable=False)
 
     deadlift: Mapped[int] = mapped_column(nullable=False)
+
+    bodyweight: Mapped[int] = mapped_column(nullable=False, server_default="0")

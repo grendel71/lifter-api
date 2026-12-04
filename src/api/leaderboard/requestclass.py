@@ -4,6 +4,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 Lift = Annotated[int, Field(ge=0, lt=10000)]
+Bodyweight = Annotated[int, Field(ge=0, lt=10000)]
 
 
 class CreateUser(BaseModel):
@@ -33,6 +34,7 @@ class LifterResponse(BaseModel):
     squat: int
     bench: int
     deadlift: int
+    bodyweight: int
 
     @computed_field
     @property
@@ -48,3 +50,4 @@ class UpdateUser(BaseModel):
     squat: Lift | None = None
     bench: Lift | None = None
     deadlift: Lift | None = None
+    bodyweight: Bodyweight | None = None

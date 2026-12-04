@@ -20,6 +20,7 @@ export function ProfileEditor({
   onLogout,
 }: ProfileEditorProps) {
   const [name, setName] = useState("");
+  const [bodyweight, setBodyweight] = useState("0");
   const [squat, setSquat] = useState("0");
   const [bench, setBench] = useState("0");
   const [deadlift, setDeadlift] = useState("0");
@@ -40,6 +41,7 @@ export function ProfileEditor({
         ]);
         if (!cancelled) {
           setName(user.name);
+          setBodyweight(String(perf.bodyweight ?? 0));
           setSquat(String(perf.squat));
           setBench(String(perf.bench));
           setDeadlift(String(perf.deadlift));
@@ -71,11 +73,13 @@ export function ProfileEditor({
       return;
     }
 
+    const parsedBodyweight = Number(bodyweight);
     const parsedSquat = Number(squat);
     const parsedBench = Number(bench);
     const parsedDeadlift = Number(deadlift);
 
     for (const [label, val] of [
+      ["Bodyweight", parsedBodyweight],
       ["Squat", parsedSquat],
       ["Bench", parsedBench],
       ["Deadlift", parsedDeadlift],
@@ -90,6 +94,7 @@ export function ProfileEditor({
     try {
       await updateUserPerformance(userId, token, {
         name: trimmedName,
+        bodyweight: parsedBodyweight,
         squat: parsedSquat,
         bench: parsedBench,
         deadlift: parsedDeadlift,
@@ -112,7 +117,7 @@ export function ProfileEditor({
       <div className="card-header">
         <div>
           <h2>Update Your Lifts</h2>
-          <p className="subtitle">Edit your display name and personal records</p>
+          <p className="subtitle">Edit your display name, bodyweight, and personal records</p>
         </div>
         <button type="button" className="btn btn-secondary" onClick={onLogout}>
           Log Out
@@ -132,6 +137,22 @@ export function ProfileEditor({
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
+          </div>
+
+          <div className="field">
+            <label htmlFor="profile-bodyweight">Bodyweight (lbs)</label>
+            <input
+              id="profile-bodyweight"
+              type="number"
+              min={0}
+              max={9999}
+              step={1}
+              required
+              aria-describedby="profile-bodyweight-hint"
+              value={bodyweight}
+              onChange={(e) => setBodyweight(e.target.value)}
+            />
+            <small id="profile-bodyweight-hint">0 means not set</small>
           </div>
 
           <div className="lifts-grid">

@@ -100,6 +100,10 @@ export function LeaderboardTable({
                         <td colSpan={3}>
                           <dl className="detail-list">
                             <div>
+                              <dt>Bodyweight</dt>
+                              <dd>{entry.bodyweight ?? 0} lbs</dd>
+                            </div>
+                            <div>
                               <dt>Squat</dt>
                               <dd>{entry.squat}</dd>
                             </div>

@@ -6,6 +6,7 @@ export interface UserPublic {
 export interface LifterResponse {
   lifter_id: string;
   bodyweight: number;
+  dots?: number | null;
   squat: number;
   bench: number;
   deadlift: number;
@@ -16,6 +17,7 @@ export interface LeaderboardEntry {
   id: string;
   name: string;
   bodyweight?: number;
+  dots?: number | null;
   squat: number;
   bench: number;
   deadlift: number;

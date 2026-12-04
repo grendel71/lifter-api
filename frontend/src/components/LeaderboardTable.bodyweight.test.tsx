@@ -30,4 +30,44 @@ describe("LeaderboardTable bodyweight detail", () => {
     expect(screen.getAllByRole("columnheader")).toHaveLength(6);
     expect(screen.getByText("300")).toBeInTheDocument();
   });
+
+  it("marks the lift items as mobile-only so desktop shows bodyweight alone", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <LeaderboardTable
+        entries={[{ id: "u1", name: "Pat", bodyweight: 180, squat: 100, bench: 80, deadlift: 120, total: 300 }]}
+        currentUserId={null}
+        loading={false}
+        error={null}
+        onRefresh={() => {}}
+      />
+    );
+    await user.click(screen.getByRole("button", { name: "Pat" }));
+    const items = Array.from(container.querySelectorAll(".detail-list > div"));
+    const bw = items.find((el) => el.textContent?.includes("Bodyweight"))!;
+    expect(bw.classList.contains("detail-lift")).toBe(false);
+    expect(items.filter((el) => el.classList.contains("detail-lift"))).toHaveLength(3);
+  });
+
+  it.each([
+    [185, 71.23, "71.23"],
+    [0, null, "—"],
+    [185, undefined, "—"],
+  ])("shows DOTS in the detail row (bw %s, dots %s) as %s", async (bodyweight, dots, shown) => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <LeaderboardTable
+        entries={[{ id: "u1", name: "Pat", bodyweight, dots, squat: 100, bench: 80, deadlift: 120, total: 300 }]}
+        currentUserId={null}
+        loading={false}
+        error={null}
+        onRefresh={() => {}}
+      />
+    );
+    await user.click(screen.getByRole("button", { name: "Pat" }));
+    const detail = container.querySelector(".detail-row") as HTMLElement;
+    const item = within(detail).getByText("DOTS").parentElement as HTMLElement;
+    expect(item.classList.contains("detail-lift")).toBe(false);
+    expect(within(item).getByText(shown)).toBeInTheDocument();
+  });
 });

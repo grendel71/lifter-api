@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import {
   UnauthorizedError,
   deleteUser,
+  fetchUserPerformance,
   fetchUsersWithPerformance,
   parseJwtUserId,
   updateUserPerformance,
@@ -16,6 +17,7 @@ interface UserManagementPanelProps {
 
 interface EditableFields {
   name: string;
+  bodyweight: string;
   squat: string;
   bench: string;
   deadlift: string;
@@ -35,6 +37,7 @@ export function UserManagementPanel({
   const [activeMode, setActiveMode] = useState<RowMode | null>(null);
   const [editFields, setEditFields] = useState<EditableFields>({
     name: "",
+    bodyweight: "0",
     squat: "0",
     bench: "0",
     deadlift: "0",
@@ -67,6 +70,7 @@ export function UserManagementPanel({
     setRowError(null);
     setEditFields({
       name: entry.name,
+      bodyweight: String(entry.bodyweight ?? 0),
       squat: String(entry.squat),
       bench: String(entry.bench),
       deadlift: String(entry.deadlift),
@@ -85,6 +89,18 @@ export function UserManagementPanel({
     setRowError(null);
   }
 
+  // DOTS is computed by the API, so re-read it after an edit (best effort).
+  async function refreshDots(entryId: string) {
+    try {
+      const perf = await fetchUserPerformance(entryId);
+      setUsers((prev) =>
+        prev.map((u) => (u.id === entryId ? { ...u, dots: perf.dots ?? null } : u))
+      );
+    } catch {
+      // keep the stale value; the next refresh corrects it
+    }
+  }
+
   async function saveEdit(entryId: string) {
     const trimmedName = editFields.name.trim();
     if (!trimmedName) {
@@ -92,11 +108,13 @@ export function UserManagementPanel({
       return;
     }
 
+    const parsedBodyweight = Number(editFields.bodyweight);
     const parsedSquat = Number(editFields.squat);
     const parsedBench = Number(editFields.bench);
     const parsedDeadlift = Number(editFields.deadlift);
 
     for (const [label, val] of [
+      ["Bodyweight", parsedBodyweight],
       ["Squat", parsedSquat],
       ["Bench", parsedBench],
       ["Deadlift", parsedDeadlift],
@@ -112,6 +130,7 @@ export function UserManagementPanel({
     try {
       await updateUserPerformance(entryId, token, {
         name: trimmedName,
+        bodyweight: parsedBodyweight,
         squat: parsedSquat,
         bench: parsedBench,
         deadlift: parsedDeadlift,
@@ -122,6 +141,7 @@ export function UserManagementPanel({
             ? {
                 ...u,
                 name: trimmedName,
+                bodyweight: parsedBodyweight,
                 squat: parsedSquat,
                 bench: parsedBench,
                 deadlift: parsedDeadlift,
@@ -132,6 +152,7 @@ export function UserManagementPanel({
       );
       cancelActiveRow();
       onChanged();
+      void refreshDots(entryId);
     } catch (err) {
       if (err instanceof UnauthorizedError) {
         onLogout();
@@ -211,6 +232,8 @@ export function UserManagementPanel({
             <thead>
               <tr>
                 <th>Name</th>
+                <th className="num">Bodyweight</th>
+                <th className="num">DOTS</th>
                 <th className="num">Squat</th>
                 <th className="num">Bench</th>
                 <th className="num">Deadlift</th>
@@ -239,6 +262,20 @@ export function UserManagementPanel({
                               }
                             />
                           </td>
+                          <td className="num">
+                            <input
+                              aria-label="Manage bodyweight"
+                              type="number"
+                              min={0}
+                              max={9999}
+                              step={1}
+                              value={editFields.bodyweight}
+                              onChange={(e) =>
+                                setEditFields((f) => ({ ...f, bodyweight: e.target.value }))
+                              }
+                            />
+                          </td>
+                          <td className="num">{entry.dots != null ? entry.dots.toFixed(2) : "—"}</td>
                           <td className="num">
                             <input
                               aria-label="Manage squat"
@@ -300,7 +337,7 @@ export function UserManagementPanel({
                           </td>
                         </>
                       ) : mode === "confirming-delete" ? (
-                        <td colSpan={6}>
+                        <td colSpan={8}>
                           <div className="row-actions">
                             <span>Delete this user?</span>
                             <button
@@ -324,6 +361,8 @@ export function UserManagementPanel({
                       ) : (
                         <>
                           <td>{entry.name}</td>
+                          <td className="num">{entry.bodyweight ?? 0}</td>
+                          <td className="num">{entry.dots != null ? entry.dots.toFixed(2) : "—"}</td>
                           <td className="num">{entry.squat}</td>
                           <td className="num">{entry.bench}</td>
                           <td className="num">{entry.deadlift}</td>
@@ -353,7 +392,7 @@ export function UserManagementPanel({
                     </tr>
                     {isActive && rowError && (
                       <tr>
-                        <td colSpan={6}>
+                        <td colSpan={8}>
                           <div className="alert alert-error" role="alert">
                             {rowError}
                           </div>

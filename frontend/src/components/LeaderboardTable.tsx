@@ -104,19 +104,24 @@ export function LeaderboardTable({
                               <dd>{entry.bodyweight ?? 0} lbs</dd>
                             </div>
                             <div>
+                              <dt>DOTS</dt>
+                              <dd>{entry.dots != null ? entry.dots.toFixed(2) : "—"}</dd>
+                            </div>
+                            <div className="detail-lift">
                               <dt>Squat</dt>
                               <dd>{entry.squat}</dd>
                             </div>
-                            <div>
+                            <div className="detail-lift">
                               <dt>Bench</dt>
                               <dd>{entry.bench}</dd>
                             </div>
-                            <div>
+                            <div className="detail-lift">
                               <dt>Deadlift</dt>
                               <dd>{entry.deadlift}</dd>
                             </div>
                           </dl>
                         </td>
+                        <td colSpan={3} className="detail-fill" />
                       </tr>
                     )}
                   </Fragment>
